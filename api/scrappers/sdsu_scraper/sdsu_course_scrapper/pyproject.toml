@@ -1,0 +1,13 @@
+[project]
+name = "sdsu-course-scraper"
+version = "1.0.0"
+description = "SDSU course schedule spider using Scrapy and Firefox Playwright"
+requires-python = ">=3.11"
+dependencies = [
+    "scrapy>=2.13,<3",
+    "scrapy-playwright>=0.0.46,<0.1",
+    "playwright>=1.51,<2",
+]
+
+[tool.uv]
+package = false

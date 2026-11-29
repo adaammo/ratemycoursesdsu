@@ -1,0 +1,10 @@
+[project]
+name = "sdsu-rmp-scraper"
+version = "1.2.0"
+description = "Collect professor ratings with school and name checks and search-engine fallback"
+requires-python = ">=3.10"
+dependencies = [
+  "Scrapy>=2.13,<3",
+  "scrapy-playwright>=0.0.43,<1",
+  "playwright>=1.50,<2",
+]

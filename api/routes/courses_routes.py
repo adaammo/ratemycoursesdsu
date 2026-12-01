@@ -30,6 +30,14 @@ async def get_courses_by_prefix(
     service = CourseService(supabase=supabase)
     return await service.read_course_catalog(course_prefix)
 
+@router.get("/search", response_model=list[CourseBase])
+async def search_courses(
+    query: str,
+    supabase=Depends(get_supabase_public)
+):
+    service = CourseService(supabase=supabase)
+    return await service.search_courses(query)
+
 # NEEDS IMPLEMENTATION
 @router.get("/{course_id}", response_model=CourseDetailResponse)
 async def get_course_information(

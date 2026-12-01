@@ -1,3 +1,11 @@
+export interface Course {
+  id: string;
+  prefix: string;
+  code: string;
+  full_code: string;
+  course_name: string;
+}
+
 import { UUID } from "crypto";
 import { SetStateAction } from "react";
 

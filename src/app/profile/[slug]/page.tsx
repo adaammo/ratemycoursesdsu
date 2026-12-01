@@ -1,4 +1,4 @@
-import { CallUserGetService } from "@/src/lib/fastapiClient";
+import { CallUserGetService } from "@/lib/fastapiClient";
 import Image from "next/image";
 export default async function UserPage({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;

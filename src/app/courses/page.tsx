@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CallCourseCatalogAPI } from "@/src/lib/fastapiClient";
+import { CallCourseCatalogAPI } from "@/lib/fastapiClient";
 
 export default async function CoursesListedPage({
     searchParams

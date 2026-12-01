@@ -1,7 +1,7 @@
 "use server"
 import axios, { isAxiosError } from "axios"
 import { generateUsername } from "unique-username-generator"
-import { APICourseResponse, APIErrorResponse, CoursesResponse, ProfessorStatsResponse, ReviewBase, ReviewInserts, CourseCatalogResponse, ProfileGetResponse, ProfileModel, UserProfileDetails, UserProfilePageResponse } from "./types"
+import { APICourseResponse, APIErrorResponse, CoursesResponse, ProfessorStatsResponse, ReviewBase, ReviewInserts, CourseCatalogResponse, Course, ProfileGetResponse, ProfileModel, UserProfileDetails, UserProfilePageResponse } from "./types"
 import { ServerClient } from "./supabase/supabaseServer"
 import { supabase } from "./supabase/supabase"
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? ""
@@ -35,6 +35,31 @@ export async function CallCoursesAPI(): Promise<{ ok: true, courses: CoursesResp
         ok: false,
         status: 500,
         detail: "Something went wrong with our server. Please try again."
+    }
+}
+
+export async function CallCourseSearchAPI(query: string): Promise<{ ok: true, courses: Course[] } | { ok: false, status: number, detail: string }> {
+    try {
+        const response = await axios.get<Course[]>(`${API_URL}/courses/search`, {
+            headers,
+            params: { query }
+        });
+        return {
+            ok: true,
+            courses: response.data
+        }
+    }
+    catch (error) {
+        if (isAxiosError<{ detail: string }>(error)) {
+            const status = error.response?.status
+            const detail = error.response?.data.detail
+            return {
+                ok: false,
+                status: status ?? 500,
+                detail: detail ?? "Internal service error."
+            }
+        }
+        throw error
     }
 }
 

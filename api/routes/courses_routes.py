@@ -32,7 +32,7 @@ async def get_courses_by_prefix(
 
 @router.get("/search", response_model=list[CourseBase])
 async def search_courses(
-    query: str,
+    query: str = Query(min_length=1),
     supabase=Depends(get_supabase_public)
 ):
     service = CourseService(supabase=supabase)

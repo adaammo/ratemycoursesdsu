@@ -1,4 +1,4 @@
-import { ProfessorStatsResponse, ReviewBase } from "@/src/lib/types";
+import { ProfessorStatsResponse, ReviewBase } from "@/lib/types";
 import { Star } from "lucide-react";
 
 export default function SingleCourseReviews({reviews, stats} : {reviews: ReviewBase[], stats: ProfessorStatsResponse[]}){

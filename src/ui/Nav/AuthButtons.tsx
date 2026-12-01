@@ -1,10 +1,10 @@
 "use client"
-import { ProfileModel } from "@/src/lib/types";
+import { ProfileModel } from "@/lib/types";
 import ProfilePicture from "../ProfilePicture";
 import { useState, useTransition } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Logo from "../Logo";
-import { LogIn, SignUp } from "@/src/lib/supabase/auth";
+import { LogIn, SignUp } from "@/lib/supabase/auth";
 import { useRouter } from "next/navigation";
 
 export default function AuthButtons({ user }: { user: ProfileModel | null }) {

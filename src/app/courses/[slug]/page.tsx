@@ -1,7 +1,7 @@
 "use server"
 
-import CourseDetails from "@/src/components/CourseDetails"
-import { CallProfessorStatsAPI, CallSingleCourseAPI } from "@/src/lib/fastapiClient"
+import CourseDetails from "@/components/CourseDetails"
+import { CallProfessorStatsAPI, CallSingleCourseAPI } from "@/lib/fastapiClient"
 
 export default async function CourseSlug({params} : {params: Promise<{slug: string}>}){
     const course_id = (await params).slug

@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { LogOut } from "@/src/lib/supabase/auth";
+import { LogOut } from "@/lib/supabase/auth";
 import { ProfileModel } from "../lib/types";
 
 export default function ProfilePicture({user} : {user: ProfileModel}) {

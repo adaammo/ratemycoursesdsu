@@ -126,7 +126,7 @@ class CourseService:
     async def search_courses(self, search_query: str) -> list[CourseBase]:
         try:
             # Remove extra spaces and make the search case-insensitive
-            query = search_query.strip().lower()
+            query = search_query.strip().casefold()
 
             if not query:
                 return []
@@ -162,7 +162,7 @@ class CourseService:
                 for course in courses:
                     # Check each searchable field for a partial match
                     is_match = any(
-                        query in str(course[field]).lower()
+                        query in str(course[field]).casefold()
                         for field in searchable_fields
                     )
 

@@ -123,6 +123,66 @@ class CourseService:
                 detail="Something happened internally."
             )
 
+    async def search_courses(self, search_query: str) -> list[CourseBase]:
+        try:
+            # Remove extra spaces and make the search case-insensitive
+            query = search_query.strip().lower()
+
+            if not query:
+                return []
+
+            searchable_fields = (
+                "prefix",
+                "code",
+                "full_code",
+                "course_name"
+            )
+
+            matches = []
+            seen_ids = set()
+            page_size = 500
+            offset = 0
+
+            # Retrieve courses in batches to avoid the database row limit
+            while True:
+                result = (
+                    self.supabase
+                    .table("courses")
+                    .select("*")
+                    .order("id")
+                    .range(offset, offset + page_size - 1)
+                    .execute()
+                )
+
+                courses = result.data or []
+
+                if not courses:
+                    break
+
+                for course in courses:
+                    # Check each searchable field for a partial match
+                    is_match = any(
+                        query in str(course[field]).lower()
+                        for field in searchable_fields
+                    )
+
+                    course_id = course["id"]
+
+                    # Prevent the same course from appearing twice
+                    if is_match and course_id not in seen_ids:
+                        matches.append(CourseBase(**course))
+                        seen_ids.add(course_id)
+
+                offset += len(courses)
+
+            return matches
+
+        except Exception:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Something happened internally."
+            )
+
     async def read_single_course(self, course_id: str) -> CourseDetailResponse :
         # call the courses table, select all the data and execute the query
         try:

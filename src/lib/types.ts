@@ -1,4 +1,5 @@
 export interface Course {
+  id: string;
   prefix: string;
   code: string;
   full_code: string;

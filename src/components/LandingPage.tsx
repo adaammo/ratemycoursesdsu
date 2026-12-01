@@ -1,27 +1,65 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { CoursesResponse } from "@/lib/types";
+import type { Course, CoursesResponse } from "@/lib/types";
+import { CallCourseSearchAPI } from "@/lib/fastapiClient";
 
 export default function LandingPage({ courses }: { courses: CoursesResponse }) {
   const [coursePrefix, setCoursePrefix] = useState<string | null>(null);
   const [courseUUID, setCourseUUID] = useState<string | null>(null);
   const [keyword, setKeyword] = useState("");
+  const [searchResults, setSearchResults] = useState<Course[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [searchedKeyword, setSearchedKeyword] = useState("");
   const router = useRouter();
 
   const allCoursePrefix = useMemo(() => Object.keys(courses), [courses]);
-  const allCourses = useMemo(() => Object.values(courses).flat(), [courses]);
   const allCourseNames = coursePrefix ? courses[coursePrefix] : undefined;
-  const searchTerm = keyword.trim().toLocaleLowerCase();
-  const searchResults = searchTerm
-    ? allCourses.filter(
-        (course) =>
-          course.full_code.toLocaleLowerCase().includes(searchTerm) ||
-          course.course_name.toLocaleLowerCase().includes(searchTerm),
-      )
-    : [];
+  const searchTerm = keyword.trim();
+  const normalizedSearchTerm = searchTerm.toLocaleLowerCase();
+
+  useEffect(() => {
+    if (!searchTerm) {
+      return;
+    }
+
+    let isCurrentSearch = true;
+    const timeoutId = window.setTimeout(async () => {
+      try {
+        const response = await CallCourseSearchAPI(searchTerm);
+        if (!isCurrentSearch) {
+          return;
+        }
+
+        if (!response.ok) {
+          setSearchResults([]);
+          setSearchError("Unable to search courses. Please try again.");
+          return;
+        }
+
+        setSearchResults(response.courses);
+        setSearchedKeyword(normalizedSearchTerm);
+      } catch {
+        if (!isCurrentSearch) {
+          return;
+        }
+        setSearchResults([]);
+        setSearchError("Unable to search courses. Please try again.");
+      } finally {
+        if (isCurrentSearch) {
+          setSearching(false);
+        }
+      }
+    }, 250);
+
+    return () => {
+      isCurrentSearch = false;
+      window.clearTimeout(timeoutId);
+    };
+  }, [normalizedSearchTerm, searchTerm]);
 
   return (
     <main className="relative flex min-h-screen w-full items-center justify-center bg-(--bg-primary) px-4 py-12">
@@ -43,7 +81,17 @@ export default function LandingPage({ courses }: { courses: CoursesResponse }) {
             id="course-search"
             type="search"
             value={keyword}
-            onChange={(event) => setKeyword(event.target.value)}
+            onChange={(event) => {
+  const value = event.target.value;
+  const trimmed = value.trim();
+  setKeyword(value);
+  if (trimmed !== searchTerm) {
+    setSearchResults([]);
+    setSearching(Boolean(trimmed));
+    setSearchError(null);
+    setSearchedKeyword("");
+  }
+}}
             placeholder="Try database, systems, or CS 514"
             autoComplete="off"
             className="h-12 w-full rounded-lg border border-(--border-strong) bg-(--bg-tertiary) px-3 text-sm text-(--text-primary) outline-none placeholder:text-(--text-muted) focus:border-(--accent)"
@@ -51,7 +99,13 @@ export default function LandingPage({ courses }: { courses: CoursesResponse }) {
 
           {searchTerm && (
             <div className="mt-3" aria-live="polite">
-              {searchResults.length === 0 ? (
+              {searching ? (
+                <p className="p-3 text-sm text-(--text-secondary)">Searching courses...</p>
+              ) : searchError ? (
+                <p role="alert" className="p-3 text-sm text-red-300">
+                  {searchError}
+                </p>
+              ) : searchedKeyword !== normalizedSearchTerm ? null : searchResults.length === 0 ? (
                 <p className="p-3 text-sm text-(--text-secondary)">
                   No courses match “{keyword.trim()}”.
                 </p>

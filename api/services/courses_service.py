@@ -207,7 +207,18 @@ class CourseService:
                     .eq("course_id", str(course_id))
                     .execute()
                 )
-            reviews = [ReviewBase(**review) for review in reviews_result.data]
+            reviews = [
+                ReviewBase(
+                    **{
+                        **review,
+                        "id": str(review["id"]),
+                        "course_id": str(review["course_id"]),
+                        "user_id": str(review["user_id"]) if review.get("user_id") else None,
+                        "created_at": str(review["created_at"]),
+                    }
+                )
+                for review in reviews_result.data
+            ]
             num_of_reviews = len(reviews)
             average_rating = 0.0
             average_difficulty = 0.0

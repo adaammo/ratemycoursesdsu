@@ -1,8 +1,9 @@
 "use server"
 import axios, { isAxiosError } from "axios"
 import { generateUsername } from "unique-username-generator"
-import { APICourseResponse, APIErrorResponse, CoursesResponse, ProfessorStatsResponse, ReviewBase, ReviewInserts, CourseCatalogResponse, Course, ProfileGetResponse, ProfileModel, UserProfileDetails, UserProfilePageResponse } from "./types"
+import { APICourseResponse, APIErrorResponse, CoursesResponse, ProfessorStatsResponse, ReviewBase, ReviewInserts, ReviewUpdate, CourseCatalogResponse, Course, ProfileGetResponse, ProfileModel, UserProfileDetails, UserProfilePageResponse } from "./types"
 import { ServerClient } from "./supabase/supabaseServer"
+import { getSession } from "./supabase/auth"
 import { supabase } from "./supabase/supabase"
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? ""
 const headers = {
@@ -149,6 +150,78 @@ export async function PostReviewForm(review: ReviewInserts, course_id: string): 
                 ok: false,
                 status: status ?? 500,
                 detail: JSON.stringify(detail) ?? "Interal service error."
+            }
+        }
+    }
+    return {
+        ok: false,
+        status: 500,
+        detail: "Something went wrong with our server. Please try again."
+    }
+}
+
+export async function UpdateReview(reviewId: string, review: ReviewUpdate): Promise<{ ok: true } | { ok: false, status: number, detail: string }> {
+    const session = await getSession();
+    if (!session.ok || !session.token) {
+        return {
+            ok: false,
+            status: 401,
+            detail: "You must be logged in to edit a review."
+        };
+    }
+    try {
+        await axios.patch(`${API_URL}/reviews/${reviewId}`, review, {
+            headers: {
+                ...headers,
+                "Authorization": `Bearer ${session.token}`
+            }
+        });
+        return { ok: true };
+    }
+    catch (error) {
+        if (isAxiosError<{ detail: string }>(error)) {
+            const status = error.response?.status
+            const detail = error.response?.data.detail
+            return {
+                ok: false,
+                status: status ?? 500,
+                detail: typeof detail === "string" ? detail : JSON.stringify(detail) ?? "Internal service error."
+            }
+        }
+    }
+    return {
+        ok: false,
+        status: 500,
+        detail: "Something went wrong with our server. Please try again."
+    }
+}
+
+export async function DeleteReview(reviewId: string): Promise<{ ok: true } | { ok: false, status: number, detail: string }> {
+    const session = await getSession();
+    if (!session.ok || !session.token) {
+        return {
+            ok: false,
+            status: 401,
+            detail: "You must be logged in to delete a review."
+        };
+    }
+    try {
+        await axios.delete(`${API_URL}/reviews/${reviewId}`, {
+            headers: {
+                ...headers,
+                "Authorization": `Bearer ${session.token}`
+            }
+        });
+        return { ok: true };
+    }
+    catch (error) {
+        if (isAxiosError<{ detail: string }>(error)) {
+            const status = error.response?.status
+            const detail = error.response?.data.detail
+            return {
+                ok: false,
+                status: status ?? 500,
+                detail: typeof detail === "string" ? detail : JSON.stringify(detail) ?? "Internal service error."
             }
         }
     }

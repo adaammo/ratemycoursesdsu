@@ -2,11 +2,15 @@
 
 import CourseDetails from "@/components/CourseDetails"
 import { CallProfessorStatsAPI, CallSingleCourseAPI } from "@/lib/fastapiClient"
+import { ServerClient } from "@/lib/supabase/supabaseServer"
 
 export default async function CourseSlug({params} : {params: Promise<{slug: string}>}){
     const course_id = (await params).slug
     const data = await CallSingleCourseAPI(course_id)
     const stats  = await CallProfessorStatsAPI(course_id);
+    const serverSupabase = await ServerClient();
+    const { data: { user } } = await serverSupabase.auth.getUser();
+    const currentUserId = user?.id ?? null;
     if(!data.ok){
         return (
             <div className = "flex flex-col items-center justify-center">
@@ -26,6 +30,6 @@ export default async function CourseSlug({params} : {params: Promise<{slug: stri
         )
     }
     return (
-        <CourseDetails info = {data.data} stats = {stats.stats}/>
+        <CourseDetails info={data.data} stats={stats.stats} currentUserId={currentUserId} />
     )
 }

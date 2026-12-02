@@ -75,7 +75,16 @@ class UserService:
             username=response.data[0]["username"],
             reviews=[
                 ReviewBase(
-                    **review,
+                    id=str(review["id"]),
+                    course_id=str(review["course_id"]),
+                    user_id=str(review["user_id"]) if review.get("user_id") else None,
+                    title=review["title"],
+                    body=review["body"],
+                    rating=review["rating"],
+                    difficulty=review["difficulty"],
+                    grade=review.get("grade"),
+                    professor=review.get("professor"),
+                    created_at=str(review["created_at"]),
                     full_code=(review["courses"] or {}).get("full_code")
                 )
                 for review in response_reviews.data

@@ -7,7 +7,6 @@ export interface Course {
 }
 
 import { UUID } from "crypto";
-import { SetStateAction } from "react";
 
 export type CourseDatabase = {
     id: UUID;
@@ -62,12 +61,23 @@ export type ReviewInserts = {
   grade: string | null;
 };
 
+export type ReviewUpdate = {
+  rating: number;
+  difficulty: number;
+  professor: string | null;
+  title: string;
+  body: string;
+  grade: string | null;
+};
+
 export type ReviewFormProps = {
   course_id: string
   coursePrefix: string
   courseCode: string;
   courseName: string;
-  onClose: React.Dispatch<SetStateAction<boolean>>
+  onClose: (open: boolean) => void
+  reviewId?: string
+  initialReview?: ReviewUpdate
 };
 export type ProfessorStatsResponse = {
   professor: string,

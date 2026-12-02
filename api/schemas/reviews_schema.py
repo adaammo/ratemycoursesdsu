@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 
 
 class ReviewBase(BaseModel):
+    id: str
     course_id: str
     full_code: str | None = None
     user_id: str | None = None
@@ -25,6 +26,16 @@ class ReviewCreate(BaseModel):
     title: str = Field(min_length=1, max_length=100)
     body: str = Field(min_length=1, max_length=1500)
     grade: str | None = Field(default=None, max_length=3)
+
+
+class ReviewUpdate(BaseModel):
+    rating: int = Field(ge=1, le=5)
+    difficulty: int = Field(ge=1, le=10)
+    professor: str | None = Field(default=None, max_length=100)
+    title: str = Field(min_length=1, max_length=100)
+    body: str = Field(min_length=1, max_length=1500)
+    grade: str | None = Field(default=None, max_length=3)
+
 
 class ReviewResponse(ReviewBase):
     id: UUID

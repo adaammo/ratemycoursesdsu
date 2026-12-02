@@ -1,21 +1,84 @@
+"use client";
+
+import { useState, useTransition } from "react";
 import { ProfessorStatsResponse, ReviewBase } from "@/lib/types";
 import { Star } from "lucide-react";
+import { AnimatePresence, easeInOut, motion } from "motion/react";
+import { useRouter } from "next/navigation";
+import { DeleteReview } from "@/lib/fastapiClient";
+import ReviewForm from "@/ui/ReviewForm";
 
-export default function SingleCourseReviews({reviews, stats} : {reviews: ReviewBase[], stats: ProfessorStatsResponse[]}){
+export default function SingleCourseReviews({
+    reviews,
+    stats,
+    currentUserId = null,
+}: {
+    reviews: ReviewBase[];
+    stats: ProfessorStatsResponse[];
+    currentUserId?: string | null;
+}) {
+    const [editingReview, setEditingReview] = useState<ReviewBase | null>(null);
+    const [isPending, startTransition] = useTransition();
+    const [error, setError] = useState<string | null>(null);
+    const router = useRouter();
+
+    const handleDelete = (reviewId: string) => {
+        if (!window.confirm("Delete this review? This cannot be undone.")) {
+            return;
+        }
+        startTransition(async () => {
+            const response = await DeleteReview(reviewId);
+            if (!response.ok) {
+                setError(response.detail + `: ${response.status}`);
+                return;
+            }
+            setError(null);
+            router.refresh();
+        });
+    };
+
     return (
         <section className="grid grid-cols-[1fr_400px] flex-1 gap-3">
         <div className="flex flex-col gap-2 rounded-md">
             <h3 className="font-bold text-xl">
                 Student Reviews & Ratings
             </h3>
-            {reviews.map((review) => (
+            {error && (
+                <p role="alert" className="text-sm text-(--accent)">
+                    {error}
+                </p>
+            )}
+            {reviews.map((review) => {
+                const isOwner = Boolean(currentUserId && review.user_id === currentUserId);
+                return (
                 <div
                     key={review.id + review.course_id}
                     className="flex w-full flex-col gap-4 rounded-xl border border-(--border) bg-(--bg-secondary) p-5 transition-all duration-200 hover:border-(--border-strong) md:p-6"
                 >
-                    <span className="italic font-light text-xs">
-                        Anonymous User said
-                    </span>
+                    <div className="flex items-center justify-between gap-3">
+                        <span className="italic font-light text-xs">
+                            Anonymous User said
+                        </span>
+                        {isOwner && (
+                            <div className="flex gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setEditingReview(review)}
+                                    className="rounded-lg bg-(--btn-secondary) px-3 py-1.5 text-sm hover:bg-(--btn-secondary-hover)"
+                                >
+                                    Edit
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={isPending}
+                                    onClick={() => handleDelete(review.id)}
+                                    className="rounded-lg bg-(--btn-secondary) px-3 py-1.5 text-sm text-(--accent) hover:bg-(--btn-secondary-hover) disabled:opacity-40"
+                                >
+                                    Delete
+                                </button>
+                            </div>
+                        )}
+                    </div>
                     <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
                             <div className="flex items-center gap-1">
@@ -80,7 +143,8 @@ export default function SingleCourseReviews({reviews, stats} : {reviews: ReviewB
                         )}
                     </div>
                 </div>
-            ))}
+                );
+            })}
         </div>
         <div className="flex flex-col">
             <div className="mb-5 flex justify-between">
@@ -163,6 +227,44 @@ export default function SingleCourseReviews({reviews, stats} : {reviews: ReviewB
                 ))}
             </div>
         </div>
+        <AnimatePresence>
+            {editingReview && (
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="fixed inset-0 z-100 flex items-center justify-center bg-(--bg-primary)/80"
+                >
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.8 }}
+                        transition={{ duration: 0.25, ease: easeInOut }}
+                        className="w-full max-w-1/2 h-[calc(100dvh-40px)]"
+                    >
+                        <ReviewForm
+                            course_id={editingReview.course_id}
+                            coursePrefix=""
+                            courseCode={editingReview.full_code ?? ""}
+                            courseName=""
+                            reviewId={editingReview.id}
+                            initialReview={{
+                                rating: editingReview.rating,
+                                difficulty: editingReview.difficulty,
+                                professor: editingReview.professor,
+                                title: editingReview.title,
+                                body: editingReview.body,
+                                grade: editingReview.grade,
+                            }}
+                            onClose={(open) => {
+                                if (!open) setEditingReview(null);
+                            }}
+                        />
+                    </motion.div>
+                </motion.div>
+            )}
+        </AnimatePresence>
     </section>
 
     )

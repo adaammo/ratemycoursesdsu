@@ -2,18 +2,19 @@
 
 import { useState, useTransition, } from "react";
 import { Star, X } from "lucide-react";
-import { ReviewFormProps, ReviewInserts } from "../lib/types";
-import { PostReviewForm } from "../lib/fastapiClient";
+import { ReviewFormProps, ReviewInserts, ReviewUpdate } from "../lib/types";
+import { PostReviewForm, UpdateReview } from "../lib/fastapiClient";
 import { useRouter } from "next/navigation";
-export default function ReviewForm({ course_id, coursePrefix, courseCode, courseName, onClose }: ReviewFormProps) {
-    const [rating, setRating] = useState(0);
-    const [difficulty, setDifficulty] = useState(5);
-    const [professor, setProfessor] = useState("");
-    const [title, setTitle] = useState("");
-    const [body, setBody] = useState("");
+export default function ReviewForm({ course_id, coursePrefix, courseCode, courseName, onClose, reviewId, initialReview }: ReviewFormProps) {
+    const isEdit = Boolean(reviewId && initialReview);
+    const [rating, setRating] = useState(initialReview?.rating ?? 0);
+    const [difficulty, setDifficulty] = useState(initialReview?.difficulty ?? 5);
+    const [professor, setProfessor] = useState(initialReview?.professor ?? "");
+    const [title, setTitle] = useState(initialReview?.title ?? "");
+    const [body, setBody] = useState(initialReview?.body ?? "");
     const [isPending, startTransition] = useTransition();
     const [error, setError] = useState<string | null>(null);
-    const [grade, setGrade] = useState<string | null>(null)
+    const [grade, setGrade] = useState<string | null>(initialReview?.grade ?? null)
     const router = useRouter();
     return (
         <form
@@ -21,15 +22,17 @@ export default function ReviewForm({ course_id, coursePrefix, courseCode, course
                 startTransition( async () => {
                     e.preventDefault();
                     e.stopPropagation();
-                    const review: ReviewInserts = {
+                    const review: ReviewInserts | ReviewUpdate = {
                         rating,
                         difficulty,
-                        professor,
+                        professor: professor || null,
                         title,
                         body,
                         grade,
                     };
-                    const response = await PostReviewForm(review, course_id);
+                    const response = isEdit && reviewId
+                        ? await UpdateReview(reviewId, review)
+                        : await PostReviewForm(review, course_id);
                     if(!response.ok){
                         setError(response.detail + `: ${response.status}`)
                         return;
@@ -43,10 +46,12 @@ export default function ReviewForm({ course_id, coursePrefix, courseCode, course
             <div className="flex items-start justify-between border-b border-(--border) pb-1 ">
                 <div>
                     <h2 className="text-2xl font-bold tracking-tight">
-                        Write a review
+                        {isEdit ? "Edit your review" : "Write a review"}
                     </h2>
                     <p className="text-xs text-(--text-secondary)">
-                        Share your experience with SDSU students to help them learn more about the course.
+                        {isEdit
+                            ? `Update your review for ${coursePrefix} ${courseCode}.`
+                            : "Share your experience with SDSU students to help them learn more about the course."}
                     </p>
                 </div>
 
@@ -238,7 +243,9 @@ export default function ReviewForm({ course_id, coursePrefix, courseCode, course
                         }
                         className="rounded-lg bg-(--accent) px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-(--accent-hover) disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                        {isPending ? "Posting..." : "Post review"}
+                        {isPending
+                            ? (isEdit ? "Saving..." : "Posting...")
+                            : (isEdit ? "Save changes" : "Post review")}
                     </button>
                 </div>
             </div>

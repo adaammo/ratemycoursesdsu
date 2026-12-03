@@ -174,7 +174,7 @@ export default function SingleCourseReviews({
                     </button>
                 </div>
 
-                <div className="flex flex-col h-full justify-between gap-3">
+                <div className="flex flex-col gap-3">
                     {activeTab === "ratings" && stats.map((professor) => (
                         <div
                             key={professor.professor}

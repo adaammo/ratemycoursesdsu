@@ -1,7 +1,7 @@
 "use server"
 import axios, { isAxiosError } from "axios"
 import { generateUsername } from "unique-username-generator"
-import { APICourseResponse, APIErrorResponse, CoursesResponse, ProfessorStatsResponse, ReviewBase, ReviewInserts, ReviewUpdate, CourseCatalogResponse, Course, ProfileGetResponse, ProfileModel, UserProfileDetails, UserProfilePageResponse } from "./types"
+import { APICourseResponse, APIErrorResponse, CoursesResponse, ProfessorStatsResponse, ReviewBase, ReviewInserts, ReviewUpdate, CourseCatalogResponse, Course, ProfileGetResponse, ProfileModel, UserProfileDetails, UserProfilePageResponse, CourseDatabase } from "./types"
 import { ServerClient } from "./supabase/supabaseServer"
 import { getSession } from "./supabase/auth"
 import { supabase } from "./supabase/supabase"
@@ -39,9 +39,9 @@ export async function CallCoursesAPI(): Promise<{ ok: true, courses: CoursesResp
     }
 }
 
-export async function CallCourseSearchAPI(query: string): Promise<{ ok: true, courses: Course[] } | { ok: false, status: number, detail: string }> {
+export async function CallCourseSearchAPI(query: string): Promise<{ ok: true, courses: CourseDatabase[] } | { ok: false, status: number, detail: string }> {
     try {
-        const response = await axios.get<Course[]>(`${API_URL}/courses/search`, {
+        const response = await axios.get<CourseDatabase[]>(`${API_URL}/courses/search`, {
             headers,
             params: { query }
         });

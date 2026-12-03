@@ -1,4 +1,6 @@
-export interface Course {
+import { SetStateAction } from "react";
+
+export type Course = {
   id: string;
   prefix: string;
   code: string;
@@ -8,13 +10,9 @@ export interface Course {
 
 import { UUID } from "crypto";
 
-export type CourseDatabase = {
-    id: UUID;
-    prefix: string;
-    code: string;
-    full_code: string;
-    course_name: string;
-  };
+export type CourseDatabase = Course & {
+  professors: Professor[];
+};
 
 export type CourseCatalogResponse = CourseDatabase & {
     review_count: number;
@@ -36,8 +34,7 @@ export type ReviewBase = {
     created_at: string; 
 };
 
-export type CoursesResponse = Record<string, CourseDatabase[]>;
-
+export type CoursesResponse = Record<string, Course[]>;
 export type APIErrorResponse = {
   status: number,
   detail: string
@@ -71,8 +68,8 @@ export type ReviewUpdate = {
 };
 
 export type ReviewFormProps = {
-  course_id: string
-  coursePrefix: string
+  course_id: string;
+  coursePrefix: string;
   courseCode: string;
   courseName: string;
   onClose: (open: boolean) => void
@@ -103,3 +100,23 @@ export type UserProfilePageResponse = {
   ok: true;
   profile: UserProfileDetails | null
 }
+
+export type CourseSection = {
+  course_name: string;
+  term: string;
+  days: string;
+  time: string | null;
+  location: string | null;
+  additional_professor_name: string | null;
+  additional_days: string | null;
+  additional_times: string | null;
+  additional_location: string | null;
+  enrollment_status: string;
+  sdsu_course_url: string;
+  url_shared: boolean;
+};
+
+export type Professor = {
+  name: string;
+  sections: CourseSection[];
+};

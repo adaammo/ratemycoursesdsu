@@ -3,14 +3,17 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Course, CoursesResponse } from "@/lib/types";
+import type {
+  CourseDatabase,
+  CoursesResponse
+} from "@/lib/types";
 import { CallCourseSearchAPI } from "@/lib/fastapiClient";
 
 export default function LandingPage({ courses }: { courses: CoursesResponse }) {
   const [coursePrefix, setCoursePrefix] = useState<string | null>(null);
   const [courseUUID, setCourseUUID] = useState<string | null>(null);
   const [keyword, setKeyword] = useState("");
-  const [searchResults, setSearchResults] = useState<Course[]>([]);
+  const [searchResults, setSearchResults] = useState<CourseDatabase[]>([]);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [searchedKeyword, setSearchedKeyword] = useState("");
@@ -53,7 +56,7 @@ export default function LandingPage({ courses }: { courses: CoursesResponse }) {
           setSearching(false);
         }
       }
-    }, 250);
+    }, 200);
 
     return () => {
       isCurrentSearch = false;
@@ -82,16 +85,16 @@ export default function LandingPage({ courses }: { courses: CoursesResponse }) {
             type="search"
             value={keyword}
             onChange={(event) => {
-  const value = event.target.value;
-  const trimmed = value.trim();
-  setKeyword(value);
-  if (trimmed !== searchTerm) {
-    setSearchResults([]);
-    setSearching(Boolean(trimmed));
-    setSearchError(null);
-    setSearchedKeyword("");
-  }
-}}
+              const value = event.target.value;
+              const trimmed = value.trim();
+              setKeyword(value);
+              if (trimmed !== searchTerm) {
+                setSearchResults([]);
+                setSearching(Boolean(trimmed));
+                setSearchError(null);
+                setSearchedKeyword("");
+              }
+            }}
             placeholder="Try database, systems, or CS 514"
             autoComplete="off"
             className="h-12 w-full rounded-lg border border-(--border-strong) bg-(--bg-tertiary) px-3 text-sm text-(--text-primary) outline-none placeholder:text-(--text-muted) focus:border-(--accent)"
@@ -120,6 +123,9 @@ export default function LandingPage({ courses }: { courses: CoursesResponse }) {
                         <span className="block font-medium text-(--text-primary)">
                           {course.full_code} — {course.course_name}
                         </span>
+                        <p className="text-xs text-(--text-muted)">
+                          {course.professors.map((professor) => professor.name).join(", ")}
+                        </p>
                       </Link>
                     </li>
                   ))}
@@ -144,7 +150,7 @@ export default function LandingPage({ courses }: { courses: CoursesResponse }) {
               <option value="" disabled>
                 Select a class code
               </option>
-              {allCoursePrefix.map((prefix) => (
+              {allCoursePrefix.sort((a,b) => a.localeCompare(b)).map((prefix) => (
                 <option key={prefix} value={prefix}>
                   {prefix}
                 </option>

@@ -3,6 +3,7 @@
 import CourseDetails from "@/components/CourseDetails"
 import { CallProfessorStatsAPI, CallSingleCourseAPI } from "@/lib/fastapiClient"
 import { ServerClient } from "@/lib/supabase/supabaseServer"
+import { GetProfilesByUserIds } from "@/lib/supabase/profiles"
 
 export default async function CourseSlug({params} : {params: Promise<{slug: string}>}){
     const course_id = (await params).slug
@@ -29,7 +30,8 @@ export default async function CourseSlug({params} : {params: Promise<{slug: stri
             </div>
         )
     }
+    const profiles = await GetProfilesByUserIds(data.data.reviews.map((review) => review.user_id))
     return (
-        <CourseDetails info={data.data} stats={stats.stats} currentUserId={currentUserId} />
+        <CourseDetails info={data.data} stats={stats.stats} currentUserId={currentUserId} profiles={profiles} />
     )
 }

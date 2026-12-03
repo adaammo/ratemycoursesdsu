@@ -7,17 +7,21 @@ import { AnimatePresence, easeInOut, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { DeleteReview } from "@/lib/fastapiClient";
 import ReviewForm from "@/ui/ReviewForm";
+import ReviewAuthor from "@/ui/course/ReviewAuthor";
+import { ProfilesByUserId } from "@/lib/supabase/profiles";
 
 export default function SingleCourseReviews({
     reviews,
     stats,
     currentUserId,
-    existing_profs
+    existing_profs,
+    profiles = {}
 }: {
     reviews: ReviewBase[];
     stats: ProfessorStatsResponse[];
     currentUserId?: string | null;
     existing_profs: Professor[]
+    profiles?: ProfilesByUserId
 }) {
     const [editingReview, setEditingReview] = useState<ReviewBase | null>(null);
     const [isPending, startTransition] = useTransition();
@@ -59,9 +63,7 @@ export default function SingleCourseReviews({
                         className="flex w-full flex-col gap-4 rounded-xl border border-(--border) bg-(--bg-secondary) p-5 transition-all duration-200 hover:border-(--border-strong) md:p-6"
                     >
                     <div className="flex items-center justify-between gap-3">
-                            <span className="italic font-light text-xs">
-                                Anonymous User said
-                            </span>
+                            <ReviewAuthor profile={review.user_id ? profiles[review.user_id] : null} />
                         {isOwner && (
                             <div className="flex gap-2">
                                 <button

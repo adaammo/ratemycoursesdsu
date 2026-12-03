@@ -4,6 +4,7 @@ create table public.courses (
   code character varying(10) not null,
   full_code character varying(45) not null,
   course_name character varying(255) not null,
+  professors jsonb NOT NULL DEFAULT '[]'::jsonb,
   constraint courses_pkey primary key (id),
   constraint courses_full_code_unique unique (full_code),
   constraint courses_prefix_code_unique unique (prefix, code)
@@ -30,3 +31,11 @@ create table public.reviews (
     )
   )
 );
+
+create table public.profiles (
+  user_id uuid not null,
+  created_at timestamp with time zone not null default now(),
+  username text null,
+  constraint profiles_pkey primary key (user_id),
+  constraint profiles_user_id_fkey foreign KEY (user_id) references auth.users (id)
+) TABLESPACE pg_default;

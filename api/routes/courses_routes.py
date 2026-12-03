@@ -7,6 +7,7 @@ from schemas.courses_schemas import (
     CourseBase,
     CourseDetailResponse,
     CourseCatalogResponse,
+    CourseWithProfessors
 )
 from dep.supabase import get_supabase_public
 router = APIRouter(prefix="/courses")
@@ -30,7 +31,7 @@ async def get_courses_by_prefix(
     service = CourseService(supabase=supabase)
     return await service.read_course_catalog(course_prefix)
 
-@router.get("/search", response_model=list[CourseBase])
+@router.get("/search", response_model=list[CourseWithProfessors])
 async def search_courses(
     query: str = Query(min_length=1),
     supabase=Depends(get_supabase_public)

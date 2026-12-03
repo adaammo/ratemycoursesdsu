@@ -44,7 +44,7 @@ export default async function CoursesListedPage({
     }
 
     return (
-        <main className="min-h-screen bg-[#0f0f0f] px-6 py-10 text-white">
+        <main className="min-h-screen bg-(--bg-primary) px-6 py-10 text-white">
             <div className="mx-auto max-w-7xl">
                 <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-zinc-500">
                     <span>San Diego State University</span>
@@ -72,7 +72,6 @@ export default async function CoursesListedPage({
                         </div>
                     </div>
 
-                    <div className="mt-6 h-1 w-24 rounded-full bg-red-600" />
                 </div>
 
                 {response.courses.length === 0 ? (
@@ -94,7 +93,7 @@ export default async function CoursesListedPage({
                                 <Link
                                     key={course.id.toString()}
                                     href={`/courses/${course.id}`}
-                                    className="group rounded-xl border border-zinc-800 bg-[#151515] p-6 transition duration-200 hover:-translate-y-0.5 hover:border-red-600/70 hover:bg-[#181818] hover:shadow-lg"
+                                    className="group rounded-xl border border-(--border) bg-(--bg-secondary) p-6 transition duration-200 hover:-translate-y-0.5 hover:border-red-600/70 hover:bg-[#181818] hover:shadow-lg"
                                 >
                                     <div className="flex items-start justify-between gap-4">
                                         <div>
@@ -148,20 +147,47 @@ export default async function CoursesListedPage({
                                         </div>
                                     </div>
 
-                                    <div className="mt-5 flex items-center justify-between border-t border-zinc-800 pt-4">
+                                    <div className="mt-5 flex items-center justify-between border-t border-(--border) pt-4">
                                         <span className="text-sm text-zinc-500">
                                             {hasReviews
-                                                ? `${course.review_count} student ${
-                                                      course.review_count === 1
-                                                          ? "review"
-                                                          : "reviews"
-                                                  }`
+                                                ? `${course.review_count} student ${course.review_count === 1
+                                                    ? "review"
+                                                    : "reviews"
+                                                }`
                                                 : "No student reviews yet"}
                                         </span>
 
                                         <span className="text-sm font-medium text-red-500 transition group-hover:text-red-400">
                                             View course →
                                         </span>
+                                    </div>
+                                    <div className="mt-4">
+                                        <p className="font-bold">
+                                            Professors
+                                        </p>
+
+                                        <div className="flex flex-row gap-2 mt-1 bg-(--bg-secondary) border border-(--border) rounded-md p-2">
+                                            {course.professors.slice(0, 3).map((professor) => (
+                                                <span
+                                                    key={professor.name}
+                                                    className="px-2 py-1 text-xs"
+                                                >
+                                                    {professor.name}
+                                                </span>
+                                            ))}
+
+                                            {course.professors.length > 3 && (
+                                                <span className="text-xs">
+                                                    +{course.professors.length - 3} more
+                                                </span>
+                                            )}
+
+                                            {course.professors.length === 0 && (
+                                                <span className="text-xs">
+                                                    No professor information available
+                                                </span>
+                                            )}
+                                        </div>
                                     </div>
                                 </Link>
                             );

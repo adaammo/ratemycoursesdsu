@@ -2,6 +2,7 @@ from uuid import UUID
 from supabase import Client
 from schemas.courses_schemas import (
     CourseBase,
+    CourseWithProfessors,
     CourseDetailResponse,
     CourseCatalogResponse,
 )
@@ -19,7 +20,7 @@ class CourseService:
     async def read_courses_database(self) -> dict[str, list[CourseBase]] :
         # call the courses table, select all the data and execute the query
         try:
-            query = self.supabase.table("courses").select("*")
+            query = self.supabase.table("courses").select("id,prefix,code,full_code,course_name")
             result = query.execute()
             courses_grouped : dict[str, list[CourseBase]] = {}
             for course in result.data:
@@ -123,60 +124,29 @@ class CourseService:
                 detail="Something happened internally."
             )
 
-    async def search_courses(self, search_query: str) -> list[CourseBase]:
+    async def search_courses(self, search_query: str) -> list[CourseWithProfessors]:
         try:
             # Remove extra spaces and make the search case-insensitive
             query = search_query.strip().casefold()
 
             if not query:
                 return []
-
-            searchable_fields = (
-                "prefix",
-                "code",
-                "full_code",
-                "course_name"
-            )
-
-            matches = []
-            seen_ids = set()
-            page_size = 500
-            offset = 0
-
-            # Retrieve courses in batches to avoid the database row limit
-            while True:
-                result = (
-                    self.supabase
-                    .table("courses")
-                    .select("*")
-                    .order("id")
-                    .range(offset, offset + page_size - 1)
-                    .execute()
+            query_wildcard= f'"%{query}%"'
+            result = (
+                self.supabase
+                .table("courses")
+                .select("id,prefix,code,full_code,course_name, professors")
+                .or_(
+                    f"prefix.ilike.{query_wildcard},"
+                    f"code.ilike.{query_wildcard},"
+                    f"full_code.ilike.{query_wildcard},"
+                    f"course_name.ilike.{query_wildcard}"
                 )
-
-                courses = result.data or []
-
-                if not courses:
-                    break
-
-                for course in courses:
-                    # Check each searchable field for a partial match
-                    is_match = any(
-                        query in str(course[field]).casefold()
-                        for field in searchable_fields
-                    )
-
-                    course_id = course["id"]
-
-                    # Prevent the same course from appearing twice
-                    if is_match and course_id not in seen_ids:
-                        matches.append(CourseBase(**course))
-                        seen_ids.add(course_id)
-
-                offset += len(courses)
-
-            return matches
-
+                .order("full_code")
+                .limit(250)
+                .execute()
+            )
+            return [CourseWithProfessors(**course) for course in result.data]
         except Exception:
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -199,7 +169,7 @@ class CourseService:
                     status_code=404,
                     detail="Course not found. Please search for a course that exists."
                 )
-            course = CourseBase(**course_result.data[0])
+            course = CourseWithProfessors(**course_result.data[0])
             reviews_result = (
                     self.supabase
                     .table("reviews")
